@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aerus Coach">
+<title>Aerus Call Coach</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:#0a0a0a;color:#fff;font-family:-apple-system,sans-serif;min-height:100vh;}
+.page{display:none;max-width:500px;margin:0 auto;padding:16px 16px 90px;}
+.page.on{display:block;}
+.card{background:#141414;border-radius:16px;padding:18px;margin-bottom:12px;}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:8px;}
+.btn-blue{background:#2563eb;color:#fff;}
+.btn-gray{background:#1a1a1a;color:#aaa;}
+.btn:disabled{opacity:0.4;}
+textarea,select,input{width:100%;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;color:#fff;font-size:15px;font-family:inherit;padding:12px;outline:none;box-sizing:border-box;}
+textarea{min-height:200px;line-height:1.6;resize:vertical;}
+select{-webkit-appearance:none;}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;border-top:1px solid #1a1a1a;display:flex;padding-bottom:env(safe-area-inset-bottom,0);z-index:99;}
+nav button{flex:1;background:none;border:none;color:#444;padding:10px 0 8px;cursor:pointer;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;}
+nav button.on{color:#fff;font-weight:700;}
+nav button span:first-child{font-size:20px;}
+.header{background:#0f0f0f;border-bottom:1px solid #1a1a1a;padding:0 16px;position:sticky;top:0;z-index:50;}
+.header-in{max-width:500px;margin:0 auto;height:54px;display:flex;align-items:center;justify-content:space-between;}
+.back{background:none;border:none;color:#666;font-size:15px;cursor:pointer;padding:8px 0;margin-bottom:12px;}
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.sbox{background:#141414;border-radius:12px;padding:12px 6px;text-align:center;}
+.sbox .si{font-size:18px;}
+.sbox .sv{font-size:18px;font-weight:800;margin-top:2px;}
+.sbox .sl{font-size:10px;color:#555;margin-top:1px;}
+.row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #1c1c1c;cursor:pointer;}
+.row:last-child{border-bottom:none;}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.bar-wrap{margin-bottom:10px;}
+.bar-track{height:6px;background:#1e1e1e;border-radius:3px;overflow:hidden;margin-top:3px;}
+.bar-fill{height:100%;border-radius:3px;}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+.sold{background:#dcfce7;color:#166534;}
+.not_sold{background:#fee2e2;color:#991b1b;}
+.follow_up{background:#fef3c7;color:#92400e;}
+.ob-row{display:flex;gap:8px;margin-bottom:12px;}
+.ob{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #222;background:#1a1a1a;color:#555;font-size:12px;font-weight:700;cursor:pointer;text-align:center;}
+.ob.on{border:2px solid #2563eb;background:#1a2a4a;color:#60a5fa;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.spin{width:44px;height:44px;border:3px solid #222;border-top-color:#2563eb;border-radius:50%;animation:sp 0.8s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:150;display:none;align-items:flex-end;justify-content:center;}
+.modal{background:#141414;border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:500px;}
+.chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.chip{background:#141414;border:1px solid #222;border-radius:12px;padding:14px 10px;color:#aaa;font-size:13px;text-align:left;cursor:pointer;line-height:1.4;}
+.msg{margin-bottom:10px;display:flex;}
+.msg.user{justify-content:flex-end;}
+.bubble{max-width:85%;padding:12px 16px;font-size:14px;line-height:1.65;border-radius:18px;}
+.bubble.user{background:#2563eb;border-radius:18px 18px 4px 18px;}
+.bubble.bot{background:#141414;border-radius:18px 18px 18px 4px;}
+.cin{position:fixed;bottom:60px;left:0;right:0;padding:10px 16px;background:#0a0a0a;border-top:1px solid #1a1a1a;display:none;gap:10px;max-width:500px;margin:0 auto;z-index:98;}
+.cin input{flex:1;}
+.cin button{padding:10px 16px;background:#2563eb;border:none;border-radius:10px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;flex-shrink:0;}
+.focus-item{background:#1a1a1a;border-left:3px solid #f59e0b;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:10px;}
+.hl-row{display:flex;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px;}
+.hl-row.on{background:#1a2a4a;}
+.fw-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.fw-track{flex:1;height:7px;background:#1c1c1c;border-radius:4px;overflow:hidden;}
+.fw-fill{height:100%;background:#d97706;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-in">
+    <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">💧</span><span style="font-weight:800;font-size:16px;">Aerus Call Coach</span></div>
+    <button onclick="showLogin()" style="background:#1a1a1a;border:1px solid #252525;border-radius:8px;padding:6px 12px;color:#888;font-size:13px;cursor:pointer;" id="login-btn">Sign In</button>
+  </div>
+</div>
+
+<nav>
+  <button class="on" onclick="go('team')" id="nt"><span>👥</span><span>Team</span></button>
+  <button onclick="go('results')" id="nr"><span>📊</span><span>Results</span></button>
+  <button onclick="go('analyze')" id="na"><span>🎙</span><span>Analyze</span></button>
+  <button onclick="go('coach')" id="nc"><span>💬</span><span>Coach</span></button>
+</nav>
+
+<!-- TEAM -->
+<div class="page on" id="page-team">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 20px;">
+    <div style="font-size:32px;font-weight:900;letter-spacing:-1px;">Team</div>
+    <button onclick="showAddRep()" style="background:#1a1a1a;border:1px solid #252525;border-radius:8px;padding:8px 14px;color:#aaa;font-size:13px;cursor:pointer;">+ Add Rep</button>
+  </div>
+  <div class="stat4" id="t-stats"></div>
+  <div style="display:flex;background:#141414;border-radius:10px;padding:3px;margin-bottom:14px;">
+    <button onclick="filt('7d',this)" style="flex:1;padding:8px;border:none;border-radius:8px;background:#1a1a1a;color:#fff;font-size:14px;font-weight:700;cursor:pointer;" id="f7">7d</button>
+    <button onclick="filt('30d',this)" style="flex:1;padding:8px;border:none;border-radius:8px;background:transparent;color:#555;font-size:14px;cursor:pointer;" id="f30">30d</button>
+    <button onclick="filt('all',this)" style="flex:1;padding:8px;border:none;border-radius:8px;background:transparent;color:#555;font-size:14px;cursor:pointer;" id="fall">All</button>
+  </div>
+  <div class="card">
+    <div style="font-weight:800;font-size:18px;margin-bottom:16px;">Leaderboard</div>
+    <div id="t-board"></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;font-size:16px;margin-bottom:4px;">Analyze a Call</div>
+    <div style="color:#555;font-size:13px;margin-bottom:12px;">Select rep then paste transcript</div>
+    <select id="t-rep-sel" style="margin-bottom:10px;" onchange="S.aRepId=this.value?+this.value:null"></select>
+    <button class="btn btn-blue" onclick="goAnalyze()">Continue →</button>
+  </div>
+</div>
+
+<!-- REP -->
+<div class="page" id="page-rep">
+  <button class="back" onclick="go('team')">← Team</button>
+  <div class="card" style="text-align:center;" id="r-head"></div>
+  <div class="stat4" id="r-stats"></div>
+  <div class="card" id="r-skills"></div>
+  <div class="card" id="r-sess"></div>
+</div>
+
+<!-- SESSION -->
+<div class="page" id="page-session">
+  <button class="back" id="s-back" onclick="goBack()">← Back</button>
+  <div id="s-head" style="margin-bottom:14px;"></div>
+  <div class="card" style="text-align:center;" id="s-score"></div>
+  <div id="s-ot"></div>
+  <div class="card" id="s-skills"></div>
+  <div id="s-focus"></div>
+  <div id="s-hl"></div>
+  <div id="s-fw"></div>
+  <div class="card" id="s-fb"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;" id="s-si"></div>
+  <div class="card" id="s-note"></div>
+</div>
+
+<!-- ANALYZE -->
+<div class="page" id="page-analyze">
+  <div style="font-size:22px;font-weight:800;margin:8px 0 4px;">Analyze Call</div>
+  <div style="color:#555;font-size:14px;margin-bottom:16px;">Rep: <strong id="a-rep-name" style="color:#fff;">—</strong></div>
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:10px;">Outcome</div>
+    <div class="ob-row">
+      <button class="ob on" onclick="setOB('sold',this)">Sold</button>
+      <button class="ob" onclick="setOB('not_sold',this)">Not Sold</button>
+      <button class="ob" onclick="setOB('follow_up',this)">Follow-up</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:10px;">Paste Transcript</div>
+    <textarea id="t-input" placeholder="Paste full call transcript here..." oninput="document.getElementById('wc').textContent=this.value.trim().split(/\s+/).filter(Boolean).length+' words'"></textarea>
+    <div style="color:#444;font-size:12px;margin-top:6px;" id="wc">0 words</div>
+  </div>
+  <button class="btn btn-blue" onclick="doAnalyze()">Analyze Call →</button>
+</div>
+
+<!-- RESULTS -->
+<div class="page" id="page-results">
+  <div style="display:flex;align-items:center;gap:14px;margin:8px 0 20px;" id="res-head"></div>
+  <div class="stat4" id="res-stats"></div>
+  <div class="card" id="res-sess"></div>
+</div>
+
+<!-- COACH -->
+<div class="page" id="page-coach">
+  <div style="font-size:22px;font-weight:800;margin:8px 0 4px;">Sales Coach</div>
+  <div style="color:#555;font-size:14px;margin-bottom:16px;">Ask anything about the Aerus process</div>
+  <div id="chat-msgs"><div class="chip-grid" id="chips"></div></div>
+  <div style="height:120px;"></div>
+</div>
+
+<div class="cin" id="cin" style="display:none;">
+  <input type="text" id="c-in" placeholder="Ask your coach..." onkeydown="if(event.key==='Enter')sendMsg()">
+  <button onclick="sendMsg()">→</button>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-bg" id="login-modal" style="display:none;">
+  <div class="modal">
+    <div style="font-weight:800;font-size:18px;margin-bottom:16px;">Sign In</div>
+    <select id="login-sel" style="margin-bottom:14px;"><option value="">Choose name...</option></select>
+    <button class="btn btn-blue" onclick="doLogin()">Sign In</button>
+    <button class="btn btn-gray" onclick="document.getElementById('login-modal').style.display='none'">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD REP MODAL -->
+<div class="modal-bg" id="addrep-modal" style="display:none;">
+  <div class="modal">
+    <div style="font-weight:800;font-size:18px;margin-bottom:16px;">Add Rep</div>
+    <input type="text" id="nr-name" placeholder="Full name" style="margin-bottom:10px;" onkeydown="if(event.key==='Enter')doAddRep()">
+    <select id="nr-role" style="margin-bottom:14px;"><option>Salesperson</option><option>Manager/Rep</option><option>Manager</option></select>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-gray" onclick="document.getElementById('addrep-modal').style.display='none'" style="margin:0;">Cancel</button>
+      <button class="btn btn-blue" onclick="doAddRep()" style="margin:0;">Add Rep</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="overlay" id="loading">
+  <div class="spin"></div>
+  <div style="color:#aaa;font-size:15px;font-weight:600;">Grading against Aerus process...</div>
+  <div style="color:#444;font-size:13px;">About 15 seconds</div>
+</div>
+
+<script>
+const KEY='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';
+const SK='aerus_v5';
+const SKILLS=["Rapport & Warm-Up","Permission Frame","Water Questionnaire","Demo Execution","Customer Involvement","Discovery & Personalization","Objection Handling","Closing the Sale","Air Unit Close","Referral Ask"];
+
+let S={
+  reps:[
+    {id:1,name:"Byron",role:"Manager/Rep",joined:"Jan 2024",sessions:[]},
+    {id:2,name:"Joe",role:"Salesperson",joined:"Mar 2024",sessions:[]},
+    {id:3,name:"Alan",role:"Salesperson",joined:"Apr 2024",sessions:[]},
+    {id:4,name:"Dana",role:"Salesperson",joined:"May 2024",sessions:[]},
+  ],
+  tf:'7d',repId:null,sessId:null,aRepId:null,outcome:'sold',uid:null,cmsgs:[],cloading:false
+};
+
+function sv(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+function ld(){try{const d=localStorage.getItem(SK);if(d){const p=JSON.parse(d);S={...S,...p};}}catch(e){}}
+
+function sc(s){if(s>=8)return'#22c55e';if(s>=6.5)return'#3b82f6';if(s>=5)return'#f59e0b';return'#ef4444';}
+function av(a){return a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):0;}
+function fdt(ts){return new Date(ts).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});}
+function fdur(m){if(!m)return'';const h=Math.floor(m/60),n=m%60;return h?`${h}h ${n}m`:`${n}m`;}
+function fsess(s){
+  if(S.tf==='all')return s;
+  const d=S.tf==='7d'?7:30;
+  return s.filter(x=>x.timestamp>=Date.now()-d*86400000);
+}
+function rstat(r){
+  const s=fsess(r.sessions),sc2=s.map(x=>x.score),du=s.map(x=>x.dur||0).filter(Boolean);
+  return{avg:av(sc2),n:s.length,best:sc2.length?Math.max(...sc2):0,adur:du.length?Math.round(av(du)):0};
+}
+function tstat(){
+  const all=S.reps.flatMap(r=>fsess(r.sessions));
+  const sc2=all.map(x=>x.score),du=all.map(x=>x.dur||0).filter(Boolean);
+  return{m:S.reps.length,avg:av(sc2),n:all.length,adur:du.length?Math.round(av(du)):0};
+}
+function sreps(){return[...S.reps].sort((a,b)=>rstat(b).avg-rstat(a).avg);}
+function avHTML(name,sz){
+  const i=name.split(' ').map(c=>c[0]).join('').slice(0,2).toUpperCase();
+  const C=[['#dbeafe','#1e40af'],['#dcfce7','#166534'],['#fce7f3','#9d174d'],['#fef3c7','#92400e'],['#ede9fe','#5b21b6'],['#ffedd5','#9a3412']];
+  const c=C[name.charCodeAt(0)%C.length];
+  return`<div class="av" style="width:${sz}px;height:${sz}px;background:${c[0]};color:${c[1]};font-size:${Math.round(sz*.36)}px;">${i}</div>`;
+}
+function bdg(o){return`<span class="badge ${o}">${o.replace('_',' ')}</span>`;}
+function bar(lbl,val){
+  return`<div class="bar-wrap"><div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:#aaa;">${lbl}</span><span style="font-weight:700;color:${sc(val)};">${val.toFixed(1)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${val*10}%;background:${sc(val)};"></div></div></div>`;
+}
+function isMgr(){if(!S.uid)return true;const r=S.reps.find(x=>x.id===S.uid);return!r||r.role.includes('Manager');}
+
+function go(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+pg).classList.add('on');
+  const nb=document.getElementById('n'+pg[0]);if(nb)nb.classList.add('on');
+  document.getElementById('cin').style.display=pg==='coach'?'flex':'none';
+  if(pg==='team')renderTeam();
+  if(pg==='rep')renderRep();
+  if(pg==='results')renderResults();
+  if(pg==='coach')renderCoach();
+  if(pg==='analyze')renderAnalyze();
+  window.scrollTo(0,0);
+}
+
+function goBack(){isMgr()?go('rep'):go('results');}
+
+function renderTeam(){
+  const t=tstat();
+  document.getElementById('t-stats').innerHTML=[
+    {i:'👥',v:t.m,l:'Members'},{i:'⭐',v:t.avg>0?t.avg.toFixed(1):'—',l:'Avg Score'},
+    {i:'#',v:t.n,l:'Sessions'},{i:'⏱',v:t.adur>0?fdur(t.adur):'—',l:'Avg Len'}
+  ].map(x=>`<div class="sbox"><div class="si">${x.i}</div><div class="sv">${x.v}</div><div class="sl">${x.l}</div></div>`).join('');
+
+  document.getElementById('t-board').innerHTML=sreps().map((r,i)=>{
+    const rs=rstat(r);
+    return`<div class="row" onclick="openRep(${r.id})">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="color:#333;font-size:13px;width:20px;">#${i+1}</span>${avHTML(r.name,38)}
+        <div><div style="font-weight:600;font-size:15px;">${r.name}</div>
+        <div style="font-size:12px;color:#444;margin-top:2px;">${rs.n} sessions${rs.adur>0?' · '+fdur(rs.adur):''} <span style="background:#1e1e1e;color:#666;border-radius:6px;padding:1px 7px;font-size:11px;">${r.role}</span></div></div>
+      </div>
+      <span style="font-weight:900;font-size:22px;color:${sc(rs.avg)};">${rs.avg>0?rs.avg.toFixed(1):'—'}</span>
+    </div>`;
+  }).join('');
+
+  const sel=document.getElementById('t-rep-sel');
+  sel.innerHTML='<option value="">Select rep...</option>'+S.reps.map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+  if(S.aRepId)sel.value=S.aRepId;
+}
+
+function openRep(id){S.repId=id;go('rep');}
+
+function renderRep(){
+  const r=S.reps.find(x=>x.id===S.repId);if(!r)return;
+  const rs=rstat(r);
+  document.getElementById('r-head').innerHTML=`${avHTML(r.name,64)}<div style="font-size:24px;font-weight:800;margin-top:10px;">${r.name}</div><span style="background:#1e1e1e;color:#666;border-radius:6px;padding:2px 10px;font-size:12px;margin-top:6px;display:inline-block;">${r.role}</span><div style="color:#444;font-size:13px;margin-top:6px;">Joined ${r.joined}</div>`;
+  document.getElementById('r-stats').innerHTML=[
+    {i:'⭐',v:rs.avg>0?rs.avg.toFixed(1):'—',l:'Avg'},{i:'#',v:rs.n,l:'Sessions'},
+    {i:'🏆',v:rs.best>0?rs.best.toFixed(1):'—',l:'Best'},{i:'⏱',v:rs.adur>0?fdur(rs.adur):'—',l:'Avg Len'}
+  ].map(x=>`<div class="sbox"><div class="si">${x.i}</div><div class="sv">${x.v}</div><div class="sl">${x.l}</div></div>`).join('');
+
+  const skEl=document.getElementById('r-skills');
+  if(r.sessions.length>0){
+    const avgs={};SKILLS.forEach(sk=>{const v=r.sessions.map(s=>s.skills?.[sk]||0).filter(Boolean);avgs[sk]=v.length?av(v):0;});
+    skEl.style.display='block';skEl.innerHTML='<div style="font-weight:700;font-size:16px;margin-bottom:14px;">Skill Breakdown</div>'+SKILLS.map(sk=>bar(sk,avgs[sk])).join('');
+  }else skEl.style.display='none';
+
+  document.getElementById('r-sess').innerHTML='<div style="font-weight:700;font-size:16px;margin-bottom:14px;">Sessions</div>'+(r.sessions.length===0?'<div style="color:#444;text-align:center;padding:20px;">No sessions yet</div>':r.sessions.map(s=>`<div class="row" onclick="openSess(${s.id},${r.id})"><div><div style="font-weight:500;">Meeting${s.dur>0?` <span style="color:#444;font-size:12px;font-weight:400;">· ${fdur(s.dur)}</span>`:''}</div><div style="font-size:12px;color:#444;margin-top:2px;">${fdt(s.timestamp)}</div><div style="margin-top:5px;display:flex;gap:6px;align-items:center;">${bdg(s.outcome)}${s.note?'<span style="font-size:11px;color:#f59e0b;">📝</span>':''}</div></div><span style="font-weight:900;font-size:22px;color:${sc(s.score)};">${s.score.toFixed(1)}</span></div>`).join(''));
+}
+
+function openSess(sid,rid){S.sessId=sid;S.repId=rid;go('session');renderSess();}
+
+function renderSess(){
+  const rep=S.reps.find(r=>r.id===S.repId);
+  const sess=rep?.sessions.find(s=>s.id===S.sessId);
+  if(!sess){document.getElementById('s-score').innerHTML='<div style="color:#555;">Session not found</div>';return;}
+
+  document.getElementById('s-back').textContent='← '+(rep?.name||'Back');
+  document.getElementById('s-head').innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><div style="font-size:20px;font-weight:800;">Call Analysis</div>${sess.dur>0?`<span style="color:#555;font-size:14px;">· ${fdur(sess.dur)}</span>`:''}</div><div style="color:#444;font-size:13px;">${fdt(sess.timestamp)}</div><div style="margin-top:8px;display:flex;gap:8px;align-items:center;">${bdg(sess.outcome)}${rep?`<span style="color:#444;font-size:13px;">${rep.name}</span>`:''}</div>`;
+
+  // SCORE
+  document.getElementById('s-score').innerHTML=`<div style="color:#555;font-size:13px;margin-bottom:4px;">Overall Score</div><div style="font-size:72px;font-weight:900;line-height:1;letter-spacing:-2px;color:${sc(sess.score)};">${sess.score.toFixed(1)}</div><div style="color:#444;font-size:13px;margin-top:4px;">out of 10.0</div>`;
+
+  // ONE THING
+  const ot=sess.ot||{};
+  document.getElementById('s-ot').innerHTML=ot.headline?`<div style="background:#1a2a4a;border:1px solid #28355a;border-radius:16px;padding:20px;margin-bottom:12px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="font-size:18px;">🎯</span><span style="font-weight:800;font-size:16px;">The One Thing</span></div><div style="font-weight:700;font-size:15px;line-height:1.4;color:#e8edff;margin-bottom:10px;">${ot.headline}</div><div style="color:#7a8db0;font-size:14px;line-height:1.65;margin-bottom:${ot.bad?'14px':'0'};">${ot.detail||''}</div>${ot.bad?`<div style="margin-bottom:10px;"><div style="color:#ef4444;font-weight:700;font-size:11px;letter-spacing:.1em;margin-bottom:5px;">✗ INSTEAD OF</div><div style="background:#1f1515;border-radius:8px;padding:12px;color:#cc8888;font-style:italic;font-size:13px;line-height:1.6;">"${ot.bad}"</div></div><div><div style="color:#22c55e;font-weight:700;font-size:11px;letter-spacing:.1em;margin-bottom:5px;">✓ TRY THIS</div><div style="background:#131f15;border-radius:8px;padding:12px;color:#88cc99;font-style:italic;font-size:13px;line-height:1.6;">"${ot.good||''}"</div></div>`:''}</div>`:'';
+
+  // SKILLS
+  document.getElementById('s-skills').innerHTML='<div style="font-weight:700;font-size:16px;margin-bottom:14px;">Skill Scores</div>'+SKILLS.map(sk=>bar(sk,sess.skills?.[sk]||0)).join('');
+
+  // FOCUS AREAS
+  const fa=sess.focus||[];
+  document.getElementById('s-focus').innerHTML=fa.length?`<div class="card"><div style="font-weight:700;font-size:16px;margin-bottom:12px;">Focus Areas</div>${fa.map(f=>`<div class="focus-item"><div style="font-weight:700;font-size:13px;color:#f59e0b;margin-bottom:3px;">${f.area||f.a||''}</div><div style="font-size:13px;color:#aaa;line-height:1.5;">${f.tip||f.t||''}</div></div>`).join('')}</div>`:'';
+
+  // HIGHLIGHTS
+  const hl=sess.highlights||[];
+  document.getElementById('s-hl').innerHTML=hl.length?`<div class="card"><div style="font-weight:700;font-size:16px;margin-bottom:4px;">Transcript</div><div style="color:#444;font-size:12px;margin-bottom:12px;">Key moments</div><div style="max-height:260px;overflow-y:auto;">${hl.map((h,i)=>`<div class="hl-row" id="hl${i}" onclick="setHL(${i})"><span style="color:#2563eb;font-size:12px;font-weight:700;flex-shrink:0;width:34px;">${h.timestamp||h.ts||''}</span><div><span style="font-size:11px;font-weight:700;color:${(h.speaker||h.s)==='Rep'?'#60a5fa':'#a78bfa'};margin-right:5px;">${h.speaker||h.s||''}</span><span style="font-size:13px;color:#aaa;line-height:1.5;">${h.text||h.t||''}</span></div></div>`).join('')}</div></div>`:'';
+
+  // FILLER
+  const fw=sess.filler||{};
+  const fentries=Object.entries(fw).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a);
+  const fmax=fentries.length?Math.max(...fentries.map(([,v])=>v)):1;
+  document.getElementById('s-fw').innerHTML=sess.ftotal>0?`<div class="card"><div style="font-weight:700;font-size:16px;margin-bottom:8px;">Filler Words</div><div style="display:flex;gap:20px;margin-bottom:14px;"><div><span style="font-size:30px;font-weight:900;">${sess.ftotal}</span><span style="color:#444;font-size:13px;margin-left:5px;">Total</span></div>${sess.fpm>0?`<div><span style="font-size:30px;font-weight:900;">${sess.fpm}</span><span style="color:#444;font-size:13px;margin-left:5px;">/min</span></div>`:''}</div>${fentries.map(([w,n])=>`<div class="fw-row"><span style="color:#888;font-size:13px;width:68px;text-align:right;flex-shrink:0;">${w}</span><div class="fw-track"><div class="fw-fill" style="width:${(n/fmax)*100}%;"></div></div><span style="color:#888;font-size:13px;width:24px;text-align:right;">${n}</span></div>`).join('')}</div>`:'';
+
+  // FEEDBACK
+  document.getElementById('s-fb').innerHTML=sess.feedback?`<div style="font-weight:700;font-size:16px;margin-bottom:10px;">Detailed Feedback</div><div style="color:#aaa;font-size:14px;line-height:1.75;">${sess.feedback}</div>`:'';
+
+  // STRENGTHS / IMPROVEMENTS
+  const str=sess.strengths||[],imp=sess.improvements||[];
+  document.getElementById('s-si').innerHTML=(str.length||imp.length)?`<div style="background:#131f15;border-radius:14px;padding:16px;"><div style="color:#22c55e;font-weight:700;font-size:12px;margin-bottom:8px;">✓ STRENGTHS</div>${str.map(s=>`<div style="font-size:13px;color:#86b89a;line-height:1.5;margin-bottom:5px;">• ${s}</div>`).join('')}</div><div style="background:#1f1515;border-radius:14px;padding:16px;"><div style="color:#f87171;font-weight:700;font-size:12px;margin-bottom:8px;">↑ IMPROVE</div>${imp.map(s=>`<div style="font-size:13px;color:#c08080;line-height:1.5;margin-bottom:5px;">• ${s}</div>`).join('')}</div>`:'';
+
+  renderNote(sess);
+}
+
+function setHL(i){document.querySelectorAll('.hl-row').forEach(e=>e.classList.remove('on'));const e=document.getElementById('hl'+i);if(e)e.classList.add('on');}
+
+function renderNote(sess){
+  if(!isMgr()){document.getElementById('s-note').innerHTML='';return;}
+  document.getElementById('s-note').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="font-weight:700;font-size:16px;">Manager Notes</div><button onclick="editNote()" style="background:none;border:1px solid #2a2a2a;border-radius:8px;padding:5px 10px;color:#666;font-size:13px;cursor:pointer;">${sess.note?'Edit':'Add Note'}</button></div>${sess.note?`<div style="color:#aaa;font-size:14px;line-height:1.65;white-space:pre-wrap;">${sess.note}</div>`:'<div style="color:#333;font-size:14px;">No notes yet</div>'}`;
+}
+
+function editNote(){
+  const r=S.reps.find(x=>x.id===S.repId);const s=r?.sessions.find(x=>x.id===S.sessId);if(!s)return;
+  document.getElementById('s-note').innerHTML=`<div style="font-weight:700;font-size:16px;margin-bottom:10px;">Manager Notes</div><textarea id="note-in" rows="4" placeholder="Coaching notes...">${s.note||''}</textarea><div style="display:flex;gap:8px;margin-top:10px;"><button onclick="cancelNote()" class="btn btn-gray" style="margin:0;">Cancel</button><button onclick="saveNote()" class="btn btn-blue" style="margin:0;">Save</button></div>`;
+}
+
+function saveNote(){
+  const v=document.getElementById('note-in')?.value||'';
+  S.reps=S.reps.map(r=>({...r,sessions:r.sessions.map(s=>s.id===S.sessId?{...s,note:v}:s)}));sv();
+  const r=S.reps.find(x=>x.id===S.repId);const s=r?.sessions.find(x=>x.id===S.sessId);renderNote(s);
+}
+function cancelNote(){const r=S.reps.find(x=>x.id===S.repId);const s=r?.sessions.find(x=>x.id===S.sessId);renderNote(s);}
+
+function renderAnalyze(){
+  const r=S.reps.find(x=>x.id===S.aRepId);
+  document.getElementById('a-rep-name').textContent=r?.name||'none — select from Team tab';
+}
+
+function goAnalyze(){if(!S.aRepId){alert('Select a rep first');return;}go('analyze');}
+function setOB(v,btn){S.outcome=v;document.querySelectorAll('.ob').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+
+const SYS_PROMPT=`You are an expert sales call coach for Aerus Water & Air, a residential water treatment company in Canada.
+
+Analyze the transcript against the Aerus 11-step sales process:
+1. Permission Frame at door - "You don't have to buy anything... Fair enough?"
+2. Rapport Building - compliment home, ask about family, first 2 minutes
+3. Air Test - air quality meter, set ActivePure running, retest at end
+4. Water Questionnaire - ask concerns BEFORE testing
+5. Water Tests - TDS, pH, Iron, Chlorine/Manganese, Nitrates, Hardness LAST
+6. Soap & Precipitation Test - customer MUST shake flask
+7. Tea/Taste/Chlorine/Hand Tests - let customer say it first
+8. iPad Recap + Air Retest - use their specific numbers
+9. Close - HIGH to LOW packages, soap savings math, customer does calculator
+10. Objection Handling - "What's the main thing holding you back?"
+11. Referral Ask - every demo, sold or not
+
+Skills to grade 0-10: Rapport & Warm-Up, Permission Frame, Water Questionnaire, Demo Execution, Customer Involvement, Discovery & Personalization, Objection Handling, Closing the Sale, Air Unit Close, Referral Ask
+
+Count filler words: uh, um, like, you know, actually, basically, literally, I mean, sort of, kind of, right?, okay so
+
+IMPORTANT: Return ONLY a single valid JSON object. No text before or after. No markdown. No backticks. Just the raw JSON starting with { and ending with }.
+
+Use exactly this structure:
+{
+  "score": 7.5,
+  "outcome": "follow_up",
+  "dur": 45,
+  "ot": {
+    "headline": "most important coaching note",
+    "detail": "2-3 sentences explaining what happened",
+    "bad": "exact weak phrase the rep said",
+    "good": "exact better script to use next time"
+  },
+  "skills": {
+    "Rapport & Warm-Up": 8,
+    "Permission Frame": 9,
+    "Water Questionnaire": 7,
+    "Demo Execution": 8,
+    "Customer Involvement": 6,
+    "Discovery & Personalization": 7,
+    "Objection Handling": 5,
+    "Closing the Sale": 6,
+    "Air Unit Close": 4,
+    "Referral Ask": 2
+  },
+  "focus": [
+    {"area": "Closing the Sale", "tip": "specific tip for this call"},
+    {"area": "Referral Ask", "tip": "specific tip for this call"}
+  ],
+  "filler": {"uh": 5, "um": 3, "you know": 12, "actually": 8, "basically": 2, "like": 6, "literally": 1, "I mean": 4, "sort of": 0, "kind of": 3, "right?": 7, "okay so": 2},
+  "feedback": "2-3 paragraph narrative feedback about this specific call",
+  "strengths": ["specific strength 1", "specific strength 2", "specific strength 3"],
+  "improvements": ["specific improvement 1", "specific improvement 2"],
+  "highlights": [
+    {"ts": "0:00", "s": "Rep", "t": "first thing said"},
+    {"ts": "1:30", "s": "Customer", "t": "key customer moment"},
+    {"ts": "3:00", "s": "Rep", "t": "another key moment"}
+  ]
+}`;
+
+async function doAnalyze(){
+  const txt=document.getElementById('t-input').value.trim();
+  if(!txt){alert('Paste a transcript first');return;}
+  if(!S.aRepId){alert('No rep selected');return;}
+  const rep=S.reps.find(r=>r.id===S.aRepId);
+  document.getElementById('loading').style.display='flex';
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':KEY,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:2000,
+        system:SYS_PROMPT,
+        messages:[{role:'user',content:`Rep: ${rep.name}. Outcome: ${S.outcome}.\n\nTRANSCRIPT:\n${txt}`}]
+      })
+    });
+    const data=await resp.json();
+    if(data.error){throw new Error(data.error.message);}
+    const raw=data.content?.find(b=>b.type==='text')?.text||'';
+    // robust parse - find JSON object in response
+    const match=raw.match(/\{[\s\S]*\}/);
+    if(!match)throw new Error('No JSON found in response');
+    const R=JSON.parse(match[0]);
+
+    const fw=R.filler||{};
+    const ftotal=Object.values(fw).reduce((a,b)=>a+(+b||0),0);
+    const dur=R.dur||R.durationMinutes||0;
+
+    const sess={
+      id:Date.now(),timestamp:Date.now(),
+      score:R.score||R.overallScore||5,
+      outcome:S.outcome,dur:dur,
+      ot:R.ot||{headline:R.theOneThing?.headline,detail:R.theOneThing?.detail,bad:R.theOneThing?.insteadOf,good:R.theOneThing?.tryThis},
+      skills:R.skills||R.skillScores||{},
+      focus:R.focus||R.focusAreas||[],
+      filler:fw,ftotal,fpm:dur?+(ftotal/dur).toFixed(1):0,
+      feedback:R.feedback||R.detailedFeedback||'',
+      strengths:R.strengths||[],
+      improvements:R.improvements||[],
+      highlights:R.highlights||R.transcriptHighlights||[],
+      note:''
+    };
+
+    S.reps=S.reps.map(r=>r.id===rep.id?{...r,sessions:[sess,...r.sessions]}:r);
+    S.sessId=sess.id;S.repId=rep.id;sv();
+    document.getElementById('t-input').value='';
+    document.getElementById('wc').textContent='0 words';
+    document.getElementById('loading').style.display='none';
+    go('session');renderSess();
+  }catch(e){
+    document.getElementById('loading').style.display='none';
+    alert('Error: '+e.message+'\n\nMake sure you have internet and try again.');
+    console.error(e);
+  }
+}
+
+function renderResults(){
+  const u=S.uid?S.reps.find(r=>r.id===S.uid):null;
+  const rep=u||(S.reps.length?S.reps[0]:null);if(!rep)return;
+  const rs=rstat(rep);
+  document.getElementById('res-head').innerHTML=`${avHTML(rep.name,48)}<div><div style="font-size:20px;font-weight:800;">${rep.name}</div><div style="color:#555;font-size:13px;">${rep.role}</div></div>`;
+  document.getElementById('res-stats').innerHTML=[
+    {i:'⭐',v:rs.avg>0?rs.avg.toFixed(1):'—',l:'Avg'},{i:'#',v:rs.n,l:'Sessions'},
+    {i:'🏆',v:rs.best>0?rs.best.toFixed(1):'—',l:'Best'},{i:'⏱',v:rs.adur>0?fdur(rs.adur):'—',l:'Avg Len'}
+  ].map(x=>`<div class="sbox"><div class="si">${x.i}</div><div class="sv">${x.v}</div><div class="sl">${x.l}</div></div>`).join('');
+  document.getElementById('res-sess').innerHTML='<div style="font-weight:700;font-size:16px;margin-bottom:14px;">My Sessions</div>'+(rep.sessions.length===0?'<div style="color:#444;text-align:center;padding:20px;">No sessions yet</div>':rep.sessions.map(s=>`<div class="row" onclick="openSess(${s.id},${rep.id})"><div><div style="font-weight:500;">Meeting${s.dur>0?` <span style="color:#444;font-size:12px;font-weight:400;">· ${fdur(s.dur)}</span>`:''}</div><div style="font-size:12px;color:#444;margin-top:2px;">${fdt(s.timestamp)}</div><div style="margin-top:5px;display:flex;gap:6px;align-items:center;">${bdg(s.outcome)}${s.note?'<span style="font-size:11px;color:#f59e0b;">📝</span>':''}</div></div><span style="font-weight:900;font-size:22px;color:${sc(s.score)};">${s.score.toFixed(1)}</span></div>`).join(''));
+}
+
+const CHIPS=['How do I handle "I need to think about it"?','Best way to run the soap test?','How to close when spouse is not home?','How to ask for referrals naturally?','What if hardness tests low?','How to present packages high to low?'];
+const CSYS=`You are an expert in-home sales coach for Aerus Water & Air (residential water treatment, Canada). You know the full 11-step Aerus demo: door intro "Fair enough?", air test, water questionnaire before testing, TDS/pH/iron/chlorine/hardness tests, soap test customer shakes flask, precipitation test, tea test, chlorine finger test, hand wash test, green pepper test, iPad recap with specific numbers, air retest close, high-to-low packages, soap savings calculator math, referral ask every demo. Give direct punchy advice. 2-4 sentences max.`;
+
+function renderCoach(){
+  const container=document.getElementById('chat-msgs');
+  const chips=S.cmsgs.length===0?`<div class="chip-grid">${CHIPS.map(q=>`<button class="chip" onclick="useChip(this.textContent)">${q}</button>`).join('')}</div>`:'';
+  container.innerHTML=chips+S.cmsgs.map(m=>`<div class="msg ${m.role}"><div class="bubble ${m.role==='user'?'user':'bot'}">${m.content.replace(/\n/g,'<br>')}</div></div>`).join('')+(S.cloading?'<div class="msg"><div class="bubble bot" style="color:#444;">Thinking...</div></div>':'');
+  setTimeout(()=>container.scrollTop=container.scrollHeight,50);
+}
+
+function useChip(q){document.getElementById('c-in').value=q;sendMsg();}
+
+async function sendMsg(){
+  const inp=document.getElementById('c-in');
+  const msg=inp.value.trim();if(!msg||S.cloading)return;
+  inp.value='';S.cmsgs.push({role:'user',content:msg});S.cloading=true;renderCoach();
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:CSYS,messages:S.cmsgs})
+    });
+    const data=await resp.json();
+    S.cmsgs.push({role:'assistant',content:data.content?.find(b=>b.type==='text')?.text||'Try again.'});
+  }catch(e){S.cmsgs.push({role:'assistant',content:'Something went wrong.'});}
+  S.cloading=false;sv();renderCoach();
+}
+
+function showLogin(){
+  const sel=document.getElementById('login-sel');
+  sel.innerHTML='<option value="">Choose name...</option>'+S.reps.map(r=>`<option value="${r.id}">${r.name} — ${r.role}</option>`).join('');
+  if(S.uid)sel.value=S.uid;
+  document.getElementById('login-modal').style.display='flex';
+}
+function doLogin(){
+  const v=document.getElementById('login-sel').value;
+  if(v){S.uid=+v;const r=S.reps.find(x=>x.id===S.uid);document.getElementById('login-btn').textContent=r?.name||'Me';sv();}
+  document.getElementById('login-modal').style.display='none';
+}
+function showAddRep(){
+  document.getElementById('nr-name').value='';
+  document.getElementById('addrep-modal').style.display='flex';
+  setTimeout(()=>document.getElementById('nr-name').focus(),100);
+}
+function doAddRep(){
+  const name=document.getElementById('nr-name').value.trim();if(!name)return;
+  S.reps.push({id:Date.now(),name,role:document.getElementById('nr-role').value,joined:new Date().toLocaleDateString('en-CA',{month:'short',year:'numeric'}),sessions:[]});
+  sv();document.getElementById('addrep-modal').style.display='none';renderTeam();
+}
+function filt(v,btn){
+  S.tf=v;
+  document.querySelectorAll('.seg button,[id^="f"]').forEach(b=>{b.style.background='transparent';b.style.color='#555';b.style.fontWeight='400';});
+  btn.style.background='#1a1a1a';btn.style.color='#fff';btn.style.fontWeight='700';
+  renderTeam();
+}
+
+ld();
+if(S.uid){const r=S.reps.find(x=>x.id===S.uid);if(r)document.getElementById('login-btn').textContent=r.name;}
+renderTeam();
+</script>
+</body>
+</html>
